@@ -28,6 +28,32 @@ class DateTimeCheckerServiceTest {
         assertEquals("day", res.getField());
     }
 
+    // ===== NULL FIELD VALIDATION (missing input) =====
+
+    @Test
+    @DisplayName("Day = null (field thiếu) → phải trả message lỗi, không được throw NPE")
+    void day_isNull_shouldReturnGracefulError_notThrow() {
+        DateTimeResponse res = service.check(new DateTimeRequest(null, "1", "2000"));
+        assertFalse(res.isValid());
+        assertEquals("day", res.getField());
+    }
+
+    @Test
+    @DisplayName("Month = null (field thiếu) → phải trả message lỗi, không được throw NPE")
+    void month_isNull_shouldReturnGracefulError_notThrow() {
+        DateTimeResponse res = service.check(new DateTimeRequest("1", null, "2000"));
+        assertFalse(res.isValid());
+        assertEquals("month", res.getField());
+    }
+
+    @Test
+    @DisplayName("Year = null (field thiếu) → phải trả message lỗi, không được throw NPE")
+    void year_isNull_shouldReturnGracefulError_notThrow() {
+        DateTimeResponse res = service.check(new DateTimeRequest("1", "1", null));
+        assertFalse(res.isValid());
+        assertEquals("year", res.getField());
+    }
+
     @Test
     @DisplayName("Day = 0 → out of range")
     void day_zero_outOfRange() {

@@ -17,7 +17,7 @@ public class DateTimeCheckerService {
         // --- 1. Validate Day: phải là số nguyên ---
         int day;
         try {
-            day = Integer.parseInt(request.getDay().trim());
+            day = Integer.parseInt(safeTrim(request.getDay()));
         } catch (NumberFormatException e) {
             return new DateTimeResponse(false,
                 "Day must be a number.", "day");
@@ -32,7 +32,7 @@ public class DateTimeCheckerService {
         // --- 3. Validate Month: phải là số nguyên ---
         int month;
         try {
-            month = Integer.parseInt(request.getMonth().trim());
+            month = Integer.parseInt(safeTrim(request.getMonth()));
         } catch (NumberFormatException e) {
             return new DateTimeResponse(false,
                 "Month must be a number.", "month");
@@ -47,7 +47,7 @@ public class DateTimeCheckerService {
         // --- 5. Validate Year: phải là số nguyên ---
         int year;
         try {
-            year = Integer.parseInt(request.getYear().trim());
+            year = Integer.parseInt(safeTrim(request.getYear()));
         } catch (NumberFormatException e) {
             return new DateTimeResponse(false,
                 "Year must be a number.", "year");
@@ -73,6 +73,15 @@ public class DateTimeCheckerService {
     }
 
     /**
+     * Trim an toàn với null: field thiếu (null) được coi như chuỗi rỗng,
+     * để Integer.parseInt ném NumberFormatException (bị bắt) thay vì
+     * NullPointerException văng ra ngoài.
+     */
+    private String safeTrim(String value) {
+        return value == null ? "" : value.trim();
+    }
+
+    /**
      * Kiểm tra ngày hợp lệ theo lịch Gregorian.
      * Theo flowchart trong tài liệu:
      * - Tháng 2: kiểm tra năm nhuận
@@ -86,6 +95,23 @@ public class DateTimeCheckerService {
             maxDay = DAYS_IN_MONTH[month];
         }
         return day <= maxDay;
+    }
+
+    /**
+     * DayInMonth (Lab2 - hàm B): trả về số ngày của một tháng trong năm.
+     * Theo flowchart "Check Day in Month" (Figure 3):
+     * - Tháng không hợp lệ (ngoài 1-12) → trả về 0
+     * - Tháng 2 → 29 nếu năm nhuận, ngược lại 28
+     * - Các tháng khác → số ngày cố định
+     */
+    public int dayInMonth(int month, int year) {
+        if (month < 1 || month > 12) {
+            return 0;
+        }
+        if (month == 2) {
+            return isLeapYear(year) ? 29 : 28;
+        }
+        return DAYS_IN_MONTH[month];
     }
 
     /**
